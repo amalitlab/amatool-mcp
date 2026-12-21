@@ -2,7 +2,7 @@
 #
 # Built by Komodo from this repo's `main`, pushed to GHCR, deployed on the
 # `komodo_default` network. The service is INTERNAL-ONLY — amalit-server
-# reaches it by container name at http://hadrontool-mcp:8080, and the
+# reaches it by container name at http://amatool-mcp:8080, and the
 # conduit initiates every upstream connection itself, so NO route needs
 # public ingress (the amatool-pdf deployment shape, not ms-exchange's).
 #
