@@ -11,6 +11,8 @@ export default defineConfig({
       // guard would otherwise block; the guard's own test flips this off.
       MCP_ALLOW_PRIVATE_NETWORKS: 'true',
     },
+    globalSetup: ['src/test/certificate.ts'],
+    pool: 'forks', // a process of its own, so it reads NODE_EXTRA_CA_CERTS (src/test/certificate.ts)
     fileParallelism: false,
   },
 });

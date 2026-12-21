@@ -65,8 +65,10 @@ protocol, and policy failures use the typed error codes:
 - **Redirects.** Followed, up to five per request, and each target is
   checked and pinned like a registered URL. The registered headers go to
   the registered origin only, with one exception: a redirect from http to
-  https on the same host name keeps them. A server that redirects to
-  another origin is called there without them.
+  https on the same host name, on any port, keeps them. The request itself,
+  tool arguments included, follows a 307 or 308, and the protocol's own
+  headers, such as `Mcp-Session-Id`, follow every redirect. A server that
+  redirects to another origin is called there without the registered headers.
 - **Bounded responses.** Tool results are capped so an upstream cannot flood
   a run hop's context: 100 content blocks, every string field truncated at
   200k chars (text, base64 `data`, `resource` blobs, `_meta` — not just text
@@ -95,7 +97,8 @@ npm test           # vitest — real HTTP surface against a REAL in-process MCP 
 npm run typecheck
 ```
 
-The test suite spins up a genuine `@modelcontextprotocol/sdk` server
+The tests need the `openssl` command (1.1.1 or later), for a throwaway
+certificate. The test suite spins up a genuine `@modelcontextprotocol/sdk` server
 in-process (stateless Streamable HTTP) — no mocked protocol internals.
 
 ## Deployment

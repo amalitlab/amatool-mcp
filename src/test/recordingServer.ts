@@ -1,11 +1,7 @@
 /** A plain HTTP or HTTPS server on loopback that records what reaches it. */
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import http, { type IncomingHttpHeaders, type RequestListener } from 'node:http';
 import https from 'node:https';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import type { TLSSocket } from 'node:tls';
 
 export interface SeenRequest {
@@ -60,21 +56,3 @@ export const redirectTo =
     req.resume();
     res.writeHead(status, { location }).end();
   };
-
-/** A throwaway certificate for these names, made at run time so no key is committed. */
-export function makeCertificate(names: string[]): { key: string; cert: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'amatool-mcp-cert-'));
-  try {
-    const [key, cert] = [join(dir, 'key.pem'), join(dir, 'cert.pem')];
-    execFileSync(
-      'openssl',
-      ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2',
-        '-keyout', key, '-out', cert, '-subj', '/CN=amatool-mcp test',
-        '-addext', `subjectAltName=${names.map((n) => `DNS:${n}`).join(',')}`],
-      { stdio: 'ignore' },
-    );
-    return { key: readFileSync(key, 'utf8'), cert: readFileSync(cert, 'utf8') };
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}

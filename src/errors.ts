@@ -30,7 +30,7 @@ export class PrivateNetworkBlockedError extends McpConduitError {
   readonly code = 'private_network_blocked';
   readonly httpStatus = 400;
   /** `host` is the registered server's; a redirect's own target is never named. */
-  constructor(host: string, redirected = false) {
+  constructor(host: string, { redirected = false } = {}) {
     super(
       `The MCP server host "${host}" ${redirected ? 'redirects' : 'resolves'} to a private network address, which this conduit refuses.`,
     );

@@ -64,10 +64,10 @@ export function fixtureApp(
 /** Start the fixture; optionally demand a bearer (401 otherwise). */
 export async function startFixtureUpstream(opts: { requireBearer?: string } = {}): Promise<FixtureUpstream> {
   const seenAuthorization: Array<string | undefined> = [];
-  const app = createServer(fixtureApp(opts, seenAuthorization));
+  const server = createServer(fixtureApp(opts, seenAuthorization));
 
   const httpServer: Server = await new Promise((resolve) => {
-    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    const s = server.listen(0, '127.0.0.1', () => resolve(s));
   });
   const address = httpServer.address();
   if (address === null || typeof address === 'string') throw new Error('fixture bind failed');

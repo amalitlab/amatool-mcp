@@ -20,7 +20,7 @@ npm test           # vitest — real HTTP + a REAL in-process MCP upstream
 npm run typecheck
 ```
 
-No database. No prisma. Tests need no setup at all.
+No database. No prisma. Tests need no setup, only the `openssl` command.
 
 ## Structure
 

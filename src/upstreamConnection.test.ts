@@ -5,13 +5,14 @@
  *   - upstreams that redirect, or that have several addresses or IPv6, keep working
  *   - registered headers stay with the registered origin, or its https form
  */
-import { getCACertificates, setDefaultCACertificates } from 'node:tls';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
 import type { RequestListener } from 'node:http';
 import { fixtureApp } from './test/fixtureServer.js';
 import { installTestNetwork, type TestNetwork } from './test/network.js';
-import { makeCertificate, redirectTo, startRecordingServer, type RecordingServer } from './test/recordingServer.js';
+import { redirectTo, startRecordingServer, type RecordingServer } from './test/recordingServer.js';
+import { assertAllowedUpstream } from './ssrfGuard.js';
 import { callUpstreamTool, listUpstreamTools } from './upstream.js';
+import { openUpstreamConnection } from './upstreamConnection.js';
 
 const PUBLIC_A = '203.0.113.10';
 const PUBLIC_B = '203.0.113.20';
@@ -56,7 +57,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   network.restore();
-  process.env.MCP_ALLOW_PRIVATE_NETWORKS = previousOverride;
+  if (previousOverride === undefined) delete process.env.MCP_ALLOW_PRIVATE_NETWORKS;
+  else process.env.MCP_ALLOW_PRIVATE_NETWORKS = previousOverride;
   await Promise.all(servers.map((s) => s.close()));
 });
 
@@ -155,6 +157,43 @@ describe('a connection goes only to an address the guard checked', () => {
   });
 });
 
+describe('what a caller learns of a redirect that fails', () => {
+  it('names neither the target nor its address when the target refuses the connection', async () => {
+    network.names['dead.test'] = [DEAD];
+    const front = await serve(redirectTo(307, 'http://dead.test:4321/chosen-path'));
+    const error = await failure(listUpstreamTools({ url: `http://a.test:${front.port}/mcp` }));
+    expect(network.dialled).toContain(DEAD);
+    expect(error.code).toBe('upstream_unreachable');
+    for (const said of ['dead.test', DEAD, '127.0.0.99', '4321', 'chosen-path']) expect(error.message).not.toContain(said);
+  });
+});
+
+describe('the connection of a session', () => {
+  it('opens nothing more when the session ends while a redirect is being checked', async () => {
+    const target = await serve(fixtureApp());
+    const front = await serve(redirectTo(307, `http://b.test:${target.port}/mcp`));
+    const session = new AbortController();
+    network.names['b.test'] = () => {
+      session.abort();
+      return [PUBLIC_B];
+    };
+    const url = `http://a.test:${front.port}/mcp`;
+    const connection = openUpstreamConnection(await assertAllowedUpstream(url));
+    await expect(connection.fetch(url, { signal: session.signal })).rejects.toThrow(/abort/);
+    await connection.close();
+    expect(target.requests).toEqual([]);
+    expect(network.dialled).toEqual([PUBLIC_A]);
+  });
+
+  it('refuses any URL but the registered one', async () => {
+    const other = await serve(fixtureApp());
+    const connection = openUpstreamConnection(await assertAllowedUpstream('http://a.test/mcp'), { 'X-Api-Key': 'k' });
+    await expect(connection.fetch(`http://b.test:${other.port}/mcp`)).rejects.toThrow('not the registered one');
+    await connection.close();
+    expect(network.dialled).toEqual([]);
+  });
+});
+
 describe('upstreams that worked keep working', () => {
   it.each([307, 308])('one that redirects to another public server with %i', async (status) => {
     const target = await serve(fixtureApp());
@@ -236,14 +275,7 @@ describe('registered headers', () => {
   const SENT: [string, string] = ['Bearer registered', 'registered-key'];
   const NOT_SENT: [null, null] = [null, null];
 
-  let certificate: { key: string; cert: string };
-  let trusted: string[];
-  beforeAll(() => {
-    certificate = makeCertificate(['a.test', 'b.test']);
-    trusted = getCACertificates('default');
-    setDefaultCACertificates([...trusted, certificate.cert]);
-  });
-  afterAll(() => setDefaultCACertificates(trusted));
+  const certificate = inject('certificate');
 
   it('go to the registered server, and follow a redirect on it', async () => {
     const app = fixtureApp();

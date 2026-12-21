@@ -56,7 +56,10 @@ export function installTestNetwork(): TestNetwork {
   type LookupCallback = (err: Error | null, address?: string | Address[], family?: number) => void;
   type Lookup = (host: string, options: { all?: boolean }, callback: LookupCallback) => void;
 
-  const fakeLookup: Lookup = (host, options, callback) => {
+  const fakeLookup = (host: string, optionsOrCallback: { all?: boolean } | LookupCallback, last?: LookupCallback): void => {
+    // Node 20's listen() leaves the options out.
+    const [options, callback] =
+      typeof optionsOrCallback === 'function' ? [{}, optionsOrCallback] : [optionsOrCallback, last as LookupCallback];
     process.nextTick(() => {
       let list: Address[];
       try {
@@ -80,6 +83,7 @@ export function installTestNetwork(): TestNetwork {
 
   net.Socket.prototype.connect = function connect(this: net.Socket, ...args: unknown[]) {
     const first = args[0] as unknown;
+    if (typeof first !== 'object') throw new Error('the test network only knows connect(options)');
     const options = (Array.isArray(first) ? first[0] : first) as { host?: string; lookup?: Lookup };
     const host = options?.host;
     if (typeof host === 'string') {

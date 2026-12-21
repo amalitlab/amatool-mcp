@@ -18,7 +18,7 @@ import { assertAllowedUpstream, type AllowedUpstream } from './ssrfGuard.js';
 /** How many redirects one request may take. */
 const MAX_REDIRECTS = 5;
 
-/** Set by the transport for the protocol's own use on the requests that need them; a registered value never replaces it. */
+/** The transport's own value of these wins over a registered one, as it always has. */
 const PROTOCOL_HEADERS = new Set(['accept', 'content-type', 'last-event-id']);
 
 /** What describes a body; dropped with it when a redirect turns a POST into a GET. */
@@ -63,7 +63,7 @@ async function checkRedirect(registered: URL, from: URL, location: string): Prom
   try {
     return await assertAllowedUpstream(target);
   } catch (err) {
-    if (err instanceof PrivateNetworkBlockedError) throw new PrivateNetworkBlockedError(registered.hostname, true);
+    if (err instanceof PrivateNetworkBlockedError) throw new PrivateNetworkBlockedError(registered.hostname, { redirected: true });
     throw new UpstreamUnreachableError('it redirected to a URL that is not allowed or does not resolve');
   }
 }
@@ -85,7 +85,9 @@ export function openUpstreamConnection(
     return agent;
   };
 
-  const guardedFetch: FetchLike = async (_url, init = {}) => {
+  const guardedFetch: FetchLike = async (requested, init = {}) => {
+    // Only the registered URL has been checked, and only it may receive the registered headers.
+    if (String(requested) !== registered.url.href) throw new Error('the transport asked for a URL that is not the registered one');
     const protocolHeaders = new Headers(init.headers);
     let method = init.method ?? 'GET';
     let body = init.body as UndiciRequestInit['body'];
