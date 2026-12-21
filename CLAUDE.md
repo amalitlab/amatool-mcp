@@ -36,7 +36,7 @@ No database. No prisma. Tests need no setup at all.
 
 ## Key invariants
 
-- **Amalit-blind (cor:int:030:01).** No tenant, org, run, or policy concept
+- **Hadron-blind (cor:int:030:01).** No tenant, org, run, or policy concept
   appears here. Never add authorization — core has already done it.
 - **Stateless by design.** No session reuse, no connection rows, no secrets
   at rest. If a change needs any of those, it belongs in v2 (MCP OAuth) and
