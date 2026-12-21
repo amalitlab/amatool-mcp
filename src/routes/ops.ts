@@ -6,7 +6,7 @@
  *
  * No authorization happens here — amalit-server has already walked the
  * policy chain and decrypted the registered headers before calling
- * (cor:int:030:01, the Amalit-blind capability-tool boundary). This tool
+ * (cor:int:030:01, the Hadron-blind capability-tool boundary). This tool
  * validates SHAPE and enforces the network policy, nothing tenant-aware.
  */
 import { Router, type Request, type Response } from 'express';

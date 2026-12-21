@@ -11,7 +11,7 @@ secrets at rest, no state**. Core (amalit-server) owns the registry of
 external servers, the encrypted static headers, and ALL authorization —
 every call arriving here has already passed the platform's policy chain.
 This tool validates shape, enforces the network policy, and speaks the
-protocol. (The Amalit-blind capability-tool boundary, spec cor:int:030:01.)
+protocol. (The Hadron-blind capability-tool boundary, spec cor:int:030:01.)
 
 ## How a call flows
 
