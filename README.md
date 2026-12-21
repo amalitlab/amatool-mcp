@@ -99,4 +99,4 @@ in-process (stateless Streamable HTTP) — no mocked protocol internals.
 Komodo build → GHCR → `komodo_default`, Doppler-injected secrets (image
 bakes the Doppler CLI; Komodo sets only `DOPPLER_TOKEN`). Internal-only:
 no Traefik route, no DNS. amalit-server's Doppler config gains
-`MCP_TOOL_URL=http://hadrontool-mcp:8080` + `MCP_TOOL_TOKEN`.
+`MCP_TOOL_URL=http://amatool-mcp:8080` + `MCP_TOOL_TOKEN`.
