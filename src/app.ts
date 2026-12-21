@@ -31,7 +31,7 @@ export function createApp(): Express {
 
   app.get('/info', requireToolToken, (_req, res) => {
     res.json({
-      name: 'hadrontool-mcp',
+      name: 'amatool-mcp',
       version: VERSION,
       operations: ['list-tools', 'call-tool'],
       transports: ['streamable-http'],

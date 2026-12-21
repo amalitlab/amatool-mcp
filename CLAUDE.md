@@ -1,7 +1,7 @@
-# Agent dev guide — hadrontool-mcp
+# Agent dev guide — amatool-mcp
 
-**hadrontool-mcp** is the Hadron platform's **generic MCP conduit**: a
-stateless, DB-less capability tool that lets hadron-server's headless runs
+**amatool-mcp** is the Amalit platform's **generic MCP conduit**: a
+stateless, DB-less capability tool that lets amalit-server's headless runs
 (spec 040) call tools on external MCP servers (Streamable HTTP). Core owns
 the org-scoped registry (`McpServer` rows), the encrypted static headers,
 and ALL authorization (policy chain `tool.mcp__<slug>__<tool>` + action
@@ -9,7 +9,7 @@ budgets); this tool validates shape, enforces the SSRF network policy, and
 speaks the protocol — one fresh session per request.
 
 Design + scope: [README.md](README.md). Core-side integration:
-hadron-server `src/lib/mcpToolClient.ts`, `src/lib/mcpServers.ts`,
+amalit-server `src/lib/mcpToolClient.ts`, `src/lib/mcpServers.ts`,
 `src/lib/runner/tools/mcpTools.ts`.
 
 ## Commands
@@ -31,12 +31,12 @@ No database. No prisma. Tests need no setup at all.
 - `src/ssrfGuard.ts` — refuses private/loopback/link-local upstream hosts
   unless `MCP_ALLOW_PRIVATE_NETWORKS=true` (dev only).
 - `src/errors.ts` — the typed public error catalog (codes are stable
-  contract; hadron-server passes them through as `mcpErrorCode`).
+  contract; amalit-server passes them through as `mcpErrorCode`).
 - `src/test/fixtureServer.ts` — a genuine SDK MCP server the tests target.
 
 ## Key invariants
 
-- **Hadron-blind (cor:int:030:01).** No tenant, org, run, or policy concept
+- **Amalit-blind (cor:int:030:01).** No tenant, org, run, or policy concept
   appears here. Never add authorization — core has already done it.
 - **Stateless by design.** No session reuse, no connection rows, no secrets
   at rest. If a change needs any of those, it belongs in v2 (MCP OAuth) and
@@ -44,7 +44,7 @@ No database. No prisma. Tests need no setup at all.
 - **`isError` is a RESULT (HTTP 200), never an HTTP error** — MCP tool-level
   errors are for the calling LLM to see. Typed HTTP errors are reserved for
   transport/protocol/policy failures.
-- **Error codes are public contract.** hadron-server surfaces them verbatim;
+- **Error codes are public contract.** amalit-server surfaces them verbatim;
   add codes, never change meanings.
 - **The SSRF guard is load-bearing.** The conduit lives on `komodo_default`
   next to core, Postgres, and the other tools; a registered URL must never
@@ -52,7 +52,7 @@ No database. No prisma. Tests need no setup at all.
 - **Zod stays on v3** — the MCP SDK's schemas are zod-v3-typed; a v4 bump
   desyncs the fixture server's `registerTool` inputSchema types.
 
-## Use of Hadron
+## Use of Amalit
 
 This tool has no memory of its own — work against the shared ones:
 `hrn:mem:hadronmemory.com:dev` (findings/conventions/ops + the

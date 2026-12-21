@@ -1,7 +1,7 @@
 {
-  "name": "@hadron/hadrontool-mcp",
+  "name": "@amalit/amatool-mcp",
   "version": "0.1.0",
-  "description": "Hadron MCP conduit tool — a stateless bridge that lets hadron-server's headless runs call tools on external MCP servers. Core owns identity, governance, and secrets; this tool only speaks MCP.",
+  "description": "Amalit MCP conduit tool — a stateless bridge that lets amalit-server's headless runs call tools on external MCP servers. Core owns identity, governance, and secrets; this tool only speaks MCP.",
   "type": "module",
   "main": "dist/index.js",
   "engines": {

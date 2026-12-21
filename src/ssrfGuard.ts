@@ -1,6 +1,6 @@
 /**
  * SSRF guard for upstream MCP URLs. The conduit lives on the internal
- * Docker network next to hadron-server, Postgres, and the other capability
+ * Docker network next to amalit-server, Postgres, and the other capability
  * tools — a registered URL must never become a probe into them. Core
  * validates registrations too, but this tool is standalone and cannot
  * assume a well-behaved caller (defense in depth).
