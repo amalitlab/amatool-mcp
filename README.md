@@ -60,9 +60,13 @@ protocol, and policy failures use the typed error codes:
 - **SSRF guard.** Upstream hosts resolving to private / loopback /
   link-local / reserved addresses are refused unless
   `MCP_ALLOW_PRIVATE_NETWORKS=true` (dev only — the conduit shares a
-  Docker network with internal services). Known limitation: the check is
-  resolve-then-connect and does not yet pin the resolved address, so a
-  DNS-rebinding upstream could race it; address pinning is a follow-up.
+  Docker network with internal services). The connection goes only to the
+  addresses that were checked; the name is not resolved again.
+- **Redirects.** Followed, up to five per request, and each target is
+  checked and pinned like a registered URL. The registered headers go to
+  the registered origin only, with one exception: a redirect from http to
+  https on the same host name keeps them. A server that redirects to
+  another origin is called there without them.
 - **Bounded responses.** Tool results are capped so an upstream cannot flood
   a run hop's context: 100 content blocks, every string field truncated at
   200k chars (text, base64 `data`, `resource` blobs, `_meta` — not just text

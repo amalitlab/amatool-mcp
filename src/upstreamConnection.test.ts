@@ -277,6 +277,13 @@ describe('registered headers', () => {
     expect(target.requests[0].headers.host).toBe(`a.test:${target.port}`);
   });
 
+  it('do not follow a redirect from https to another https port of the same host', async () => {
+    const target = await serve(fixtureApp(), certificate);
+    const front = await serve(redirectTo(308, `https://a.test:${target.port}/mcp`), certificate);
+    await listUpstreamTools({ url: `https://a.test:${front.port}/mcp`, headers });
+    every(target, NOT_SENT);
+  });
+
   it('do not follow a redirect from http to https on another host name', async () => {
     const target = await serve(fixtureApp(), certificate);
     const front = await serve(redirectTo(308, `https://b.test:${target.port}/mcp`));

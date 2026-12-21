@@ -43,7 +43,10 @@ to a protocol conduit.
 
 - The protocol: one fresh MCP session per request (initialize → tools/list
   or tools/call → close) over Streamable HTTP, via the official TS SDK.
-- The network policy: the SSRF guard (private/loopback/link-local refusal).
+- The network policy: the SSRF guard (private/loopback/link-local refusal),
+  applied to the registered URL and to every redirect, with each connection
+  pinned to the addresses it checked; and which origins receive the
+  registered headers (README, "Redirects").
 - Response bounding (block/text caps) and the typed error catalog.
 
 ## The run-time path
@@ -72,10 +75,7 @@ is bounded. Known follow-ups, in priority order:
 1. **Tool-definition pinning** — hash the admitted tool list at
    registration; a changed upstream description requires re-approval
    (the rug-pull defense).
-2. **DNS pinning in the SSRF guard** — resolve-then-connect currently
-   races DNS rebinding; pin the resolved address through the transport's
-   fetch.
-3. **MCP OAuth 2.1** (dynamic client registration, token refresh) — makes
+2. **MCP OAuth 2.1** (dynamic client registration, token refresh) — makes
    the tool secrets-bearing + stateful; reuse the ms-exchange token
    lifecycle invariants when it lands.
 

@@ -7,10 +7,11 @@
  *
  * Approach: resolve the hostname and refuse when ANY resolved address is
  * private/loopback/link-local/reserved, unless MCP_ALLOW_PRIVATE_NETWORKS
- * is set (dev + tests). Known limitation, documented in the README: the
- * check races DNS rebinding (resolve-then-connect); pinning the resolved
- * address through the SDK's fetch is a follow-up.
+ * is set (dev + tests). The checked addresses are returned, and
+ * upstreamConnection.ts dials only those, so the name is not resolved again
+ * between the check and the connection.
  */
+import type { LookupAddress } from 'node:dns';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { allowPrivateNetworks } from './config.js';
@@ -120,11 +121,18 @@ export function isPrivateAddress(addr: string): boolean {
   return true; // not an IP at all → refuse
 }
 
+/** A URL the guard admits, with the addresses it checked: the only ones to connect to. */
+export interface AllowedUpstream {
+  url: URL;
+  /** Null when private networks are allowed: nothing was resolved or checked. */
+  addresses: LookupAddress[] | null;
+}
+
 /**
  * Validate an upstream MCP URL and enforce the private-network policy.
  * Throws ValidationError / PrivateNetworkBlockedError / UpstreamUnreachableError.
  */
-export async function assertAllowedUpstream(raw: string): Promise<URL> {
+export async function assertAllowedUpstream(raw: string): Promise<AllowedUpstream> {
   let url: URL;
   try {
     url = new URL(raw);
@@ -137,22 +145,21 @@ export async function assertAllowedUpstream(raw: string): Promise<URL> {
   if (url.username || url.password) {
     throw new ValidationError('url must not embed credentials — use headers');
   }
-  if (allowPrivateNetworks()) return url;
+  if (allowPrivateNetworks()) return { url, addresses: null };
 
   const host = url.hostname.replace(/^\[|\]$/g, ''); // strip IPv6 brackets
-  let addresses: string[];
+  let addresses: LookupAddress[];
   if (isIP(host)) {
-    addresses = [host];
+    addresses = [{ address: host, family: isIP(host) }];
   } else {
     try {
-      const results = await lookup(host, { all: true, verbatim: true });
-      addresses = results.map((r) => r.address);
+      addresses = await lookup(host, { all: true, verbatim: true });
     } catch (err) {
       throw new UpstreamUnreachableError(`DNS lookup failed for ${host}: ${String((err as Error)?.message ?? err)}`);
     }
   }
-  if (addresses.length === 0 || addresses.some(isPrivateAddress)) {
+  if (addresses.length === 0 || addresses.some((a) => isPrivateAddress(a.address))) {
     throw new PrivateNetworkBlockedError(url.hostname);
   }
-  return url;
+  return { url, addresses };
 }

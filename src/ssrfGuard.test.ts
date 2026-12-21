@@ -76,7 +76,8 @@ describe('assertAllowedUpstream — end to end with the override off', () => {
 
   it('still allows a public IPv6 literal', async () => {
     process.env.MCP_ALLOW_PRIVATE_NETWORKS = 'false';
-    const url = await assertAllowedUpstream('http://[2606:4700:4700::1111]/mcp');
+    const { url, addresses } = await assertAllowedUpstream('http://[2606:4700:4700::1111]/mcp');
+    expect(addresses).toEqual([{ address: '2606:4700:4700::1111', family: 6 }]);
     expect(url.hostname).toBe('[2606:4700:4700::1111]');
   });
 });
