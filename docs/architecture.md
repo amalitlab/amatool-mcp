@@ -1,4 +1,4 @@
-# hadrontool-mcp — architecture
+# amatool-mcp — architecture
 
 Status: **implemented (v1)**. Decisions recorded 2026-07-11 (Holger, in
 session): official `@modelcontextprotocol/sdk` client; static-header auth
@@ -24,7 +24,7 @@ to a protocol conduit.
 
 ## Division of responsibility
 
-**hadron-server (core) owns:**
+**amalit-server (core) owns:**
 
 - The registry: org-scoped `McpServer` rows (slug, URL, encrypted static
   headers via tokenCrypto, tool allowlist, enabled). Org-ADMIN GraphQL CRUD
@@ -81,7 +81,7 @@ is bounded. Known follow-ups, in priority order:
 
 ## What was deliberately declined
 
-- **stdio upstreams** — arbitrary process execution inside Hadron infra.
+- **stdio upstreams** — arbitrary process execution inside Amalit infra.
 - **Session reuse / subscriptions** — statefulness without a payoff at
   current scale; a per-request session costs one initialize round-trip.
 - **Sampling / elicitation / roots** — a headless run has no user; the

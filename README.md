@@ -1,13 +1,13 @@
-# hadrontool-mcp
+# amatool-mcp
 
-**A stateless MCP conduit for the Hadron platform**: it lets hadron-server's
+**A stateless MCP conduit for the Amalit platform**: it lets amalit-server's
 headless runs (spec 040) call tools on **external MCP servers** — any remote
 [Model Context Protocol](https://modelcontextprotocol.io) server speaking
-Streamable HTTP — without hadron-server itself speaking MCP-as-a-client.
+Streamable HTTP — without amalit-server itself speaking MCP-as-a-client.
 
-This is the fifth Hadron capability tool (pdf → ms-exchange → telegram →
+This is the fifth Amalit capability tool (pdf → ms-exchange → telegram →
 slack → mcp), and deliberately the simplest kind: **no database, no
-secrets at rest, no state**. Core (hadron-server) owns the registry of
+secrets at rest, no state**. Core (amalit-server) owns the registry of
 external servers, the encrypted static headers, and ALL authorization —
 every call arriving here has already passed the platform's policy chain.
 This tool validates shape, enforces the network policy, and speaks the
@@ -18,12 +18,12 @@ protocol. (The Hadron-blind capability-tool boundary, spec cor:int:030:01.)
 ```
 flow node data.tools: ["mcp__everart__generate_image"]
         │
-hadron-server run kernel
+amalit-server run kernel
   • policy chain: checkActivation('tool.mcp__everart__generate_image')
   • action budget: cost 1
   • McpServer registry row (org-scoped): url + decrypted headers + allowlist
         │  POST /ops/call-tool { url, headers, name, arguments }
-hadrontool-mcp (this service)
+amatool-mcp (this service)
   • bearer gate, zod shape validation, SSRF guard
   • fresh MCP session: initialize → tools/call → close
         │  Streamable HTTP
@@ -49,7 +49,7 @@ protocol, and policy failures use the typed error codes:
 ## v1 scope (deliberate)
 
 - **Streamable HTTP upstreams only.** No stdio (that would mean running
-  arbitrary processes in Hadron's infrastructure) and no legacy HTTP+SSE.
+  arbitrary processes in Amalit's infrastructure) and no legacy HTTP+SSE.
 - **Static-header auth only.** The v1 story for authenticated servers is
   an `Authorization` header registered (encrypted) in core. MCP OAuth 2.1
   with dynamic client registration is a known v2 — it would make this tool
@@ -98,5 +98,5 @@ in-process (stateless Streamable HTTP) — no mocked protocol internals.
 
 Komodo build → GHCR → `komodo_default`, Doppler-injected secrets (image
 bakes the Doppler CLI; Komodo sets only `DOPPLER_TOKEN`). Internal-only:
-no Traefik route, no DNS. hadron-server's Doppler config gains
+no Traefik route, no DNS. amalit-server's Doppler config gains
 `MCP_TOOL_URL=http://hadrontool-mcp:8080` + `MCP_TOOL_TOKEN`.

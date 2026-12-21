@@ -58,7 +58,7 @@ async function withUpstream<T>(target: UpstreamTarget, fn: (client: Client) => P
   const transport = new StreamableHTTPClientTransport(url, {
     requestInit: { headers: target.headers ?? {} },
   });
-  const client = new Client({ name: 'hadrontool-mcp', version: '0.1.0' });
+  const client = new Client({ name: 'amatool-mcp', version: '0.1.0' });
   try {
     await client.connect(transport);
     return await fn(client);
@@ -140,7 +140,7 @@ const MAX_TOTAL_BYTES = 5_000_000;
  */
 function boundStrings(value: unknown): unknown {
   if (typeof value === 'string') {
-    return value.length > MAX_TEXT_LENGTH ? `${value.slice(0, MAX_TEXT_LENGTH)}\n[truncated by hadrontool-mcp]` : value;
+    return value.length > MAX_TEXT_LENGTH ? `${value.slice(0, MAX_TEXT_LENGTH)}\n[truncated by amatool-mcp]` : value;
   }
   if (Array.isArray(value)) return value.map(boundStrings);
   if (value !== null && typeof value === 'object') {
@@ -170,7 +170,7 @@ export function boundContent(rawBlocks: Array<Record<string, unknown>>): Array<R
   if (dropped > 0) {
     bounded.push({
       type: 'text',
-      text: `[hadrontool-mcp dropped ${dropped} content block(s): response exceeded ${MAX_TOTAL_BYTES} bytes]`,
+      text: `[amatool-mcp dropped ${dropped} content block(s): response exceeded ${MAX_TOTAL_BYTES} bytes]`,
     });
   }
   return bounded;

@@ -6,10 +6,10 @@
 
 /** Log an informational line. */
 export function logInfo(msg: string, ...args: unknown[]): void {
-  console.log(`[hadrontool-mcp] ${msg}`, ...args);
+  console.log(`[amatool-mcp] ${msg}`, ...args);
 }
 
 /** Log an error line. */
 export function logError(msg: string, ...args: unknown[]): void {
-  console.error(`[hadrontool-mcp] ${msg}`, ...args);
+  console.error(`[amatool-mcp] ${msg}`, ...args);
 }

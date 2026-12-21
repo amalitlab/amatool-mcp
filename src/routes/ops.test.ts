@@ -43,7 +43,7 @@ describe('bearer gate', () => {
     await request(app).get('/healthz').expect(200, { ok: true });
     const res = await request(app).get('/info').set(AUTH).expect(200);
     expect(res.body).toMatchObject({
-      name: 'hadrontool-mcp',
+      name: 'amatool-mcp',
       operations: ['list-tools', 'call-tool'],
       stateless: true,
     });

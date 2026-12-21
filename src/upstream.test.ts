@@ -60,7 +60,7 @@ describe('boundContent — responses are bounded (all content, not just text)', 
     const big = 'x'.repeat(300_000);
     const [block] = boundContent([{ type: 'text', text: big }]);
     expect((block.text as string).length).toBeLessThan(big.length);
-    expect(block.text).toContain('[truncated by hadrontool-mcp]');
+    expect(block.text).toContain('[truncated by amatool-mcp]');
   });
 
   it('truncates non-text payloads too (image base64, nested resource, _meta)', () => {
@@ -69,11 +69,11 @@ describe('boundContent — responses are bounded (all content, not just text)', 
       { type: 'image', data: big, mimeType: 'image/png' },
       { type: 'resource', resource: { uri: 'x://y', blob: big }, _meta: { note: big } },
     ]);
-    expect((image.data as string)).toContain('[truncated by hadrontool-mcp]');
+    expect((image.data as string)).toContain('[truncated by amatool-mcp]');
     const res = resource.resource as Record<string, unknown>;
-    expect(res.blob as string).toContain('[truncated by hadrontool-mcp]');
+    expect(res.blob as string).toContain('[truncated by amatool-mcp]');
     const meta = resource._meta as Record<string, unknown>;
-    expect(meta.note as string).toContain('[truncated by hadrontool-mcp]');
+    expect(meta.note as string).toContain('[truncated by amatool-mcp]');
   });
 
   it('caps the block count', () => {
@@ -87,7 +87,7 @@ describe('boundContent — responses are bounded (all content, not just text)', 
     for (let i = 0; i < 40; i++) fields[`f${i}`] = 'z'.repeat(200_000);
     const bounded = boundContent([fields]);
     expect(bounded).toHaveLength(1);
-    expect(bounded[0].text).toContain('hadrontool-mcp dropped 1 content block');
+    expect(bounded[0].text).toContain('amatool-mcp dropped 1 content block');
   });
 
   it('caps the total serialized size and appends a drop marker', () => {
@@ -96,7 +96,7 @@ describe('boundContent — responses are bounded (all content, not just text)', 
     const bounded = boundContent(blocks);
     expect(bounded.length).toBeLessThan(40);
     const last = bounded[bounded.length - 1];
-    expect(last.text).toContain('hadrontool-mcp dropped');
+    expect(last.text).toContain('amatool-mcp dropped');
     expect(last.text).toContain('exceeded');
   });
 });

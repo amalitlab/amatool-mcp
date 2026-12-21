@@ -1,11 +1,11 @@
 /**
  * Environment configuration, validated once at import time (the
- * hadrontool-pdf / ms-exchange posture): fail LOUD at boot in production
+ * amatool-pdf / ms-exchange posture): fail LOUD at boot in production
  * for anything the service cannot safely run without; degrade gracefully
  * in development. This tool is STATELESS — no database, no encryption
  * keys, no per-connection state. Everything it needs to reach an external
  * MCP server (URL + static headers) arrives on each request from
- * hadron-server, which owns the registry and has already authorized the
+ * amalit-server, which owns the registry and has already authorized the
  * call.
  */
 import 'dotenv/config';
