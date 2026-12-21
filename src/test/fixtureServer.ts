@@ -5,7 +5,7 @@
  * no mocked SDK internals.
  */
 import express from 'express';
-import type { Server } from 'node:http';
+import { createServer, type RequestListener, type Server } from 'node:http';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
@@ -17,9 +17,11 @@ export interface FixtureUpstream {
   close: () => Promise<void>;
 }
 
-/** Start the fixture; optionally demand a bearer (401 otherwise). */
-export async function startFixtureUpstream(opts: { requireBearer?: string } = {}): Promise<FixtureUpstream> {
-  const seenAuthorization: Array<string | undefined> = [];
+/** The fixture as a request handler, for a test that brings its own server. */
+export function fixtureApp(
+  opts: { requireBearer?: string } = {},
+  seenAuthorization: Array<string | undefined> = [],
+): RequestListener {
   const app = express();
   app.use(express.json());
 
@@ -56,6 +58,13 @@ export async function startFixtureUpstream(opts: { requireBearer?: string } = {}
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
   });
+  return app;
+}
+
+/** Start the fixture; optionally demand a bearer (401 otherwise). */
+export async function startFixtureUpstream(opts: { requireBearer?: string } = {}): Promise<FixtureUpstream> {
+  const seenAuthorization: Array<string | undefined> = [];
+  const app = createServer(fixtureApp(opts, seenAuthorization));
 
   const httpServer: Server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
