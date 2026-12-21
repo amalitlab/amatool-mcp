@@ -25,12 +25,15 @@ export class ValidationError extends McpConduitError {
   }
 }
 
-/** The upstream URL resolves to a private/loopback/link-local address. */
+/** The upstream URL, or a redirect from it, resolves to a private/loopback/link-local address. */
 export class PrivateNetworkBlockedError extends McpConduitError {
   readonly code = 'private_network_blocked';
   readonly httpStatus = 400;
-  constructor(host: string) {
-    super(`The MCP server host "${host}" resolves to a private network address, which this conduit refuses.`);
+  /** `host` is the registered server's; a redirect's own target is never named. */
+  constructor(host: string, { redirected = false } = {}) {
+    super(
+      `The MCP server host "${host}" ${redirected ? 'redirects' : 'resolves'} to a private network address, which this conduit refuses.`,
+    );
   }
 }
 

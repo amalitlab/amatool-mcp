@@ -17,6 +17,7 @@ import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
 import { config } from './config.js';
 import { UpstreamProtocolError, UpstreamTimeoutError, UpstreamUnreachableError, type McpConduitError } from './errors.js';
 import { assertAllowedUpstream } from './ssrfGuard.js';
+import { openUpstreamConnection } from './upstreamConnection.js';
 
 /** What a request aims at: the registered server's URL + static headers. */
 export interface UpstreamTarget {
@@ -54,10 +55,9 @@ function mapUpstreamError(err: unknown): McpConduitError {
 
 /** Run `fn` inside a fresh MCP session against the target; always closes. */
 async function withUpstream<T>(target: UpstreamTarget, fn: (client: Client) => Promise<T>): Promise<T> {
-  const url = await assertAllowedUpstream(target.url);
-  const transport = new StreamableHTTPClientTransport(url, {
-    requestInit: { headers: target.headers ?? {} },
-  });
+  const upstream = await assertAllowedUpstream(target.url);
+  const connection = openUpstreamConnection(upstream, target.headers);
+  const transport = new StreamableHTTPClientTransport(upstream.url, { fetch: connection.fetch });
   const client = new Client({ name: 'amatool-mcp', version: '0.1.0' });
   try {
     await client.connect(transport);
@@ -68,6 +68,7 @@ async function withUpstream<T>(target: UpstreamTarget, fn: (client: Client) => P
     throw mapUpstreamError(err);
   } finally {
     await client.close().catch(() => {});
+    await connection.close();
   }
 }
 

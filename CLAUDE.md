@@ -20,7 +20,7 @@ npm test           # vitest — real HTTP + a REAL in-process MCP upstream
 npm run typecheck
 ```
 
-No database. No prisma. Tests need no setup at all.
+No database. No prisma. Tests need no setup, only the `openssl` command.
 
 ## Structure
 
@@ -30,6 +30,9 @@ No database. No prisma. Tests need no setup at all.
   (bearer-gated, zod-validated, strict schemas).
 - `src/ssrfGuard.ts` — refuses private/loopback/link-local upstream hosts
   unless `MCP_ALLOW_PRIVATE_NETWORKS=true` (dev only).
+- `src/upstreamConnection.ts` — the `fetch` of a session: dials only checked
+  addresses, follows redirects one checked hop at a time, and decides which
+  hops receive the registered headers.
 - `src/errors.ts` — the typed public error catalog (codes are stable
   contract; amalit-server passes them through as `mcpErrorCode`).
 - `src/test/fixtureServer.ts` — a genuine SDK MCP server the tests target.
@@ -49,6 +52,8 @@ No database. No prisma. Tests need no setup at all.
 - **The SSRF guard is load-bearing.** The conduit lives on `komodo_default`
   next to core, Postgres, and the other tools; a registered URL must never
   become a probe into them. `MCP_ALLOW_PRIVATE_NETWORKS` stays unset in prod.
+  Never open a connection to an upstream except through
+  `src/upstreamConnection.ts`: another `fetch` would resolve the name again.
 - **Zod stays on v3** — the MCP SDK's schemas are zod-v3-typed; a v4 bump
   desyncs the fixture server's `registerTool` inputSchema types.
 
