@@ -92,7 +92,7 @@ function ipv6ToBytes(addr: string): number[] | null {
   return head.length === 16 ? head : null; // no '::' → must be fully specified
 }
 
-/** True for IPv6 addresses that are loopback/link-local/unique-local, or that embed a private IPv4. */
+/** True for IPv6 addresses that are loopback/link-local/unique-local/multicast, or that embed a private IPv4 (mapped, NAT64, 6to4, Teredo). */
 function isPrivateV6(addr: string): boolean {
   const b = ipv6ToBytes(addr);
   if (b === null || b.length !== 16) return true; // unparseable → refuse
@@ -109,6 +109,15 @@ function isPrivateV6(addr: string): boolean {
   if (zeros(0, 12)) return embeddedV4();
   // 64:ff9b::/96 NAT64 well-known prefix → judge the embedded IPv4
   if (b[0] === 0x00 && b[1] === 0x64 && b[2] === 0xff && b[3] === 0x9b && zeros(4, 12)) return embeddedV4();
+
+  // ff00::/8 multicast, every scope (cor:api:130:02 "multicast/reserved"; hadron-internal#166)
+  if (b[0] === 0xff) return true;
+  // 2002::/16 6to4 → judge the IPv4 in bytes 2-5 (hardening; the spec is silent, see hadron-internal#166)
+  if (b[0] === 0x20 && b[1] === 0x02) return isPrivateV4(b.slice(2, 6).join('.'));
+  // 2001:0000::/32 Teredo → judge the server IPv4 (bytes 4-7) AND the client IPv4 (bytes 12-15, bit-inverted)
+  if (b[0] === 0x20 && b[1] === 0x01 && b[2] === 0 && b[3] === 0) {
+    return isPrivateV4(b.slice(4, 8).join('.')) || isPrivateV4(b.slice(12, 16).map((x) => x ^ 0xff).join('.'));
+  }
 
   return false;
 }
