@@ -243,8 +243,9 @@ export async function checkHelperDrift(c: DriftCheck): Promise<{ ok: boolean; me
         reports.join('\n'),
     );
   }
+  const what = [HELPER_NAME, ...(c.sameFiles ?? []).map((f) => f.otherPath)].join(' or ');
   return {
     ok: false,
-    message: `${HELPER_NAME} differs from the other tool's copy. Change both tools or neither.\n${reports.join('\n')}`,
+    message: `${what} differs from the other tool's copy. Change both tools or neither.\n${reports.join('\n')}`,
   };
 }

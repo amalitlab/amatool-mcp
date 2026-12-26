@@ -278,6 +278,7 @@ describe('checkHelperDrift', () => {
   it('fails when main differs and there is no head branch, or it differs too, or it does not exist', async () => {
     const none = await run({ main: differs }).result;
     expect(none.ok).toBe(false);
+    expect(none.message).toMatch(/^embeddedIpv4s differs from the other tool's copy\. Change both tools or neither\.\n/);
     expect(none.message).toMatch(/o\/r@main: line 5 of the helper differs/);
     const both = await run({ main: differs, pair: differs }, 'pair').result;
     expect(both.ok).toBe(false);
@@ -340,6 +341,7 @@ describe('checkHelperDrift with sameFiles (this module, compared whole: #265 ite
   it('fails when the module differs, byte for byte, naming the file and the line', async () => {
     const r = await run({ main: local }, { main: mod.replace('1', '2') });
     expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/^embeddedIpv4s or src\/helperDrift\.ts differs from the other tool's copy\./);
     expect(r.message).toContain('o/r@main: line 1 of src/helperDrift.ts differs:');
     expect((await run({ main: local }, { main: mod.replace('\n', '\r\n') })).ok).toBe(false);
   });
