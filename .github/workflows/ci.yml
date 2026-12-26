@@ -17,6 +17,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      # embeddedIpv4s is carried verbatim by amatool-mcp and amatool-webfetch: fail on any drift
-      # from the other tool's main (or, on a pull request, its branch of the same name, for a paired change).
+      # embeddedIpv4s is carried verbatim by amatool-mcp and amatool-webfetch: a pull request fails on any drift
+      # from the other tool's main, unless the other tool's branch of the same name matches (a paired change).
+      # Pull requests only: main holds only what a pull request passed, and after the first of a pair merges
+      # main would be red until the second lands.
       - run: npm run check:helper-drift
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
