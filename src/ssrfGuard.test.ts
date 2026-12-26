@@ -84,7 +84,9 @@ describe('isPrivateAddress — allowed (public)', () => {
 describe('assertAllowedUpstream — end to end with the override off', () => {
   const prev = process.env.MCP_ALLOW_PRIVATE_NETWORKS;
   afterEach(() => {
-    process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
+    // Assigning undefined would store the string 'undefined'.
+    if (prev === undefined) delete process.env.MCP_ALLOW_PRIVATE_NETWORKS;
+    else process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
   });
 
   it('blocks an IPv4-mapped-loopback URL that canonicalizes to hex', async () => {

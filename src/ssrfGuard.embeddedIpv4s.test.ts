@@ -31,5 +31,11 @@ describe('embeddedIpv4s — the helper shared verbatim with amatool-webfetch', (
     expect(embeddedIpv4s(bytes(0, 0, 0, 0, 0xffff, 1, 0x7f00, 1))).toBeNull(); // ::ffff:1:0:0, next to SIIT's /96
     expect(embeddedIpv4s(bytes(0, 0, 0, 0, 0xfffe, 0, 0x7f00, 1))).toBeNull(); // ::fffe:0:0:0, next to SIIT's /96
   });
-});
 
+  it('throws on anything but 16 bytes (a short or long array would be read at the wrong offsets)', () => {
+    expect(() => embeddedIpv4s(new Array(15).fill(0))).toThrow(RangeError);
+    expect(() => embeddedIpv4s(new Array(17).fill(0))).toThrow(RangeError);
+    expect(() => embeddedIpv4s([])).toThrow(RangeError);
+    expect(embeddedIpv4s(new Array(16).fill(0))).toEqual(['0.0.0.0']);
+  });
+});
