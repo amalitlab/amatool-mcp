@@ -37,7 +37,7 @@ describe('helperText', () => {
     expect(() => helperText('/**\n */\nexport function embeddedIpv4s() {\n  return null;\n')).toThrow(/no closing/);
   });
 
-  it('refuses a /* */ comment above the helper instead of walking up into an unrelated JSDoc (#265 item 5)', () => {
+  it('refuses a /* */ comment above the helper instead of walking up into an unrelated JSDoc', () => {
     const above = '/**\n * Something else.\n */\nconst x = 1;\n\n';
     expect(() => helperText(fixture('  return null;', `${above}/*\n * Not JSDoc.\n */`))).toThrow(/not a JSDoc block/);
     // Nothing above: the "/*" opener itself is named, not a missing "/**".
@@ -73,7 +73,7 @@ describe('helperDrift', () => {
     expect(helperDrift(base, longer)).toMatch(/^line 6 [\s\S]*this tool:  \}[\s\S]*other tool:   \/\/ tail/);
   });
 
-  it('names what it compares, and marks a trailing line one whole file lacks as (missing) (#265 items 5, 6)', () => {
+  it('names what it compares, and marks a trailing line one whole file lacks as (missing)', () => {
     expect(helperDrift('a\nb', 'a', 'src/helperDrift.ts')).toBe(
       'line 2 of src/helperDrift.ts differs:\n  this tool:  b\n  other tool: (missing)',
     );
@@ -154,7 +154,7 @@ describe('githubSource', () => {
     await expect(githubSource(opts(limited, { token: 't' }))('main')).rejects.toThrow(/used up$/);
   });
 
-  it('retries a body cut off mid-read, with the GET context when it keeps failing (#265 item 1)', async () => {
+  it('retries a body cut off mid-read, with the GET context when it keeps failing', async () => {
     const cut = () => new Response(new ReadableStream({ start: (c) => c.error(new TypeError('terminated')) }));
     let calls = 0;
     const flaky = (async () => (++calls === 1 ? cut() : new Response('source'))) as unknown as typeof fetch;
@@ -164,7 +164,7 @@ describe('githubSource', () => {
     await expect(githubSource(opts(broken))('main')).rejects.toThrow(/^GET https:\/\/api\.github\.com\/\S+: TypeError: terminated$/);
   });
 
-  it('gives the body the attempt\'s time limit too, and retries a body that stalls (#265 item 1)', async () => {
+  it('gives the body the attempt\'s time limit too, and retries a body that stalls', async () => {
     let calls = 0;
     const stall = ((_url: string, init?: RequestInit) => {
       calls++;
@@ -177,7 +177,7 @@ describe('githubSource', () => {
     expect(calls).toBe(2);
   });
 
-  it('cancels the body of an answer it retries (#265 item 1)', async () => {
+  it('cancels the body of an answer it retries', async () => {
     let cancelled = 0;
     let calls = 0;
     const busy = (async () => {
@@ -188,7 +188,7 @@ describe('githubSource', () => {
     expect(cancelled).toBe(1);
   });
 
-  it('waits out retry-after on a 403 secondary rate limit, then answers (#265 item 2)', async () => {
+  it('waits out retry-after on a 403 secondary rate limit, then answers', async () => {
     sleeps.length = 0;
     let calls = 0;
     const secondary = (async () =>
@@ -199,7 +199,7 @@ describe('githubSource', () => {
     expect(sleeps).toEqual([7_000]);
   });
 
-  it('keeps the backoff when retry-after is shorter, and reads an HTTP-date (#265 item 2)', async () => {
+  it('keeps the backoff when retry-after is shorter, and reads an HTTP-date', async () => {
     sleeps.length = 0;
     const at = Date.parse('2026-12-26T12:00:00Z');
     let calls = 0;
@@ -212,7 +212,7 @@ describe('githubSource', () => {
     expect(sleeps).toEqual([1_000, 5_000]);
   });
 
-  it('throws at once on a retry-after longer than it waits, and on a 403 without one (#265 item 2)', async () => {
+  it('throws at once on a retry-after longer than it waits, and on a 403 without one', async () => {
     let calls = 0;
     const long = (async () => {
       calls++;
@@ -300,13 +300,13 @@ describe('checkHelperDrift', () => {
     await expect(run({ pair: differs }, 'pair').result).rejects.toThrow(/not found on main[\s\S]*o\/r@pair: line 5 /);
   });
 
-  it('passes a pair that moves the file: main has none at the path, the paired branch matches (#265 item 4)', async () => {
+  it('passes a pair that moves the file: main has none at the path, the paired branch matches', async () => {
     const { asked, result } = run({ pair: local }, 'pair');
     expect((await result).message).toBe('embeddedIpv4s matches o/r@pair src/x.ts');
     expect(asked).toEqual(['main', 'pair']);
   });
 
-  it('passes a pair that reshapes the helper so main no longer reads, on the paired branch (#265 item 4)', async () => {
+  it('passes a pair that reshapes the helper so main no longer reads, on the paired branch', async () => {
     const reshaped = 'export function embeddedIpv4s() {\n}\n'; // no JSDoc: helperText throws on it
     expect((await run({ main: reshaped, pair: local }, 'pair').result).ok).toBe(true);
     const alone = await run({ main: reshaped }).result;
@@ -315,7 +315,7 @@ describe('checkHelperDrift', () => {
   });
 });
 
-describe('checkHelperDrift with sameFiles (this module, compared whole: #265 item 6)', () => {
+describe('checkHelperDrift with sameFiles (this module, compared whole)', () => {
   const local = fixture('  return null;');
   const mod = 'export const HELPER_NAME = 1;\n';
   const run = (helper: Record<string, string | null>, module: Record<string, string | null>, headBranch?: string) =>
@@ -355,7 +355,7 @@ describe('checkHelperDrift with sameFiles (this module, compared whole: #265 ite
 });
 
 describe('the build', () => {
-  it('leaves this module out of dist: it is a CI tool, not part of the service (#265 item 6)', () => {
+  it('leaves this module out of dist: it is a CI tool, not part of the service', () => {
     const build = JSON.parse(readFileSync(new URL('../tsconfig.build.json', import.meta.url), 'utf8'));
     expect(build.exclude).toContain('src/helperDrift.ts');
   });

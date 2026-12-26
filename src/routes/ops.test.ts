@@ -142,6 +142,12 @@ describe('static-header forwarding', () => {
   });
 });
 
+/** Puts MCP_ALLOW_PRIVATE_NETWORKS back as it was: deleted when it was unset. Assigning undefined would store the string 'undefined'. */
+function restorePrivateNetworks(prev: string | undefined): void {
+  if (prev === undefined) delete process.env.MCP_ALLOW_PRIVATE_NETWORKS;
+  else process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
+}
+
 /** Runs `fn` with MCP_ALLOW_PRIVATE_NETWORKS set to `value`, then restores it as it was, unset included. */
 async function withPrivateNetworks(value: string, fn: () => Promise<void>): Promise<void> {
   const prev = process.env.MCP_ALLOW_PRIVATE_NETWORKS;
@@ -149,9 +155,7 @@ async function withPrivateNetworks(value: string, fn: () => Promise<void>): Prom
   try {
     await fn();
   } finally {
-    // Assigning undefined would store the string 'undefined'.
-    if (prev === undefined) delete process.env.MCP_ALLOW_PRIVATE_NETWORKS;
-    else process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
+    restorePrivateNetworks(prev);
   }
 }
 
@@ -174,8 +178,7 @@ describe('SSRF guard', () => {
       await withPrivateNetworks('false', async () => {});
       expect('MCP_ALLOW_PRIVATE_NETWORKS' in process.env).toBe(false);
     } finally {
-      if (prev === undefined) delete process.env.MCP_ALLOW_PRIVATE_NETWORKS;
-      else process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
+      restorePrivateNetworks(prev);
     }
   });
 
