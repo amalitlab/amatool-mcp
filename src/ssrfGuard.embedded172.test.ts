@@ -35,7 +35,9 @@ describe('#172 local-use NAT64 64:ff9b:1::/48 — refused outright', () => {
   it.each([
     '64:ff9b:2::808:808', // just above the /48
     '64:ff9b:0:1::808:808', // inside 64:ff9b::/32 but neither the /96 nor the /48
-    '64:ff9b:0:1::7f00:1', // the same, with a private-looking low half: no embedding, so allowed by design
+    // the same, with a private-looking low half: no embedding. Not named by cor:api:130:02, so not refused
+    // (hrn:node:hadronmemory.com:specs:cor:api:130:02 names only the /96 and the /48 of 64:ff9b::/32)
+    '64:ff9b:0:1::7f00:1',
   ])('leaves the neighbour %s to the other rules (allowed)', (addr) => {
     expect(isPrivateAddress(addr)).toBe(false);
   });

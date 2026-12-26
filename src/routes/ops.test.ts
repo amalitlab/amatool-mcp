@@ -142,19 +142,40 @@ describe('static-header forwarding', () => {
   });
 });
 
+/** Runs `fn` with MCP_ALLOW_PRIVATE_NETWORKS set to `value`, then restores it as it was, unset included. */
+async function withPrivateNetworks(value: string, fn: () => Promise<void>): Promise<void> {
+  const prev = process.env.MCP_ALLOW_PRIVATE_NETWORKS;
+  process.env.MCP_ALLOW_PRIVATE_NETWORKS = value;
+  try {
+    await fn();
+  } finally {
+    // Assigning undefined would store the string 'undefined'.
+    if (prev === undefined) delete process.env.MCP_ALLOW_PRIVATE_NETWORKS;
+    else process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
+  }
+}
+
 describe('SSRF guard', () => {
   it('refuses a private-network upstream when the override is off', async () => {
-    const prev = process.env.MCP_ALLOW_PRIVATE_NETWORKS;
-    process.env.MCP_ALLOW_PRIVATE_NETWORKS = 'false';
-    try {
+    await withPrivateNetworks('false', async () => {
       const res = await request(app)
         .post('/ops/list-tools')
         .set(AUTH)
         .send({ url: upstream.url }) // 127.0.0.1 — loopback
         .expect(400);
       expect(res.body.error).toBe('private_network_blocked');
+    });
+  });
+
+  it('restores an unset override as unset, not as the string "undefined" (hadron-internal#266 item 1)', async () => {
+    const prev = process.env.MCP_ALLOW_PRIVATE_NETWORKS; // 'true' from vitest.config.ts
+    delete process.env.MCP_ALLOW_PRIVATE_NETWORKS;
+    try {
+      await withPrivateNetworks('false', async () => {});
+      expect('MCP_ALLOW_PRIVATE_NETWORKS' in process.env).toBe(false);
     } finally {
-      process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
+      if (prev === undefined) delete process.env.MCP_ALLOW_PRIVATE_NETWORKS;
+      else process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
     }
   });
 
