@@ -109,11 +109,16 @@ function ipv6ToBytes(addr: string): number[] | null {
  * Local-use NAT64 (`64:ff9b:1::/48`) is not here: its operator chooses where
  * the IPv4 sits, so the guard refuses the prefix instead.
  *
- * Kept VERBATIM in amatool-webfetch `src/guard.ts`, so the two tool guards
- * read embedded IPv4 by one rule (hadron-internal#171, #172; spec QVY = A:
- * judge the address inside). Change both or neither.
+ * `b` must be the 16 bytes of an IPv6 address: any other length throws a
+ * RangeError instead of reading at the wrong offsets.
+ *
+ * Kept VERBATIM in both tools (amatool-mcp `src/ssrfGuard.ts`, amatool-webfetch
+ * `src/guard.ts`), so the two guards read embedded IPv4 by one rule (spec
+ * QVY = A: judge the address inside). `npm run check:helper-drift` compares
+ * this copy with the other tool's in CI. Change both or neither.
  */
 export function embeddedIpv4s(b: readonly number[]): string[] | null {
+  if (b.length !== 16) throw new RangeError(`embeddedIpv4s needs the 16 bytes of an IPv6 address, not ${b.length}`);
   const zeros = (from: number, to: number): boolean => b.slice(from, to).every((x) => x === 0);
   const v4 = (at: number, invert = 0): string => b.slice(at, at + 4).map((x) => x ^ invert).join('.');
 

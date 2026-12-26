@@ -17,3 +17,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # embeddedIpv4s is carried verbatim by amatool-mcp and amatool-webfetch: fail on any drift
+      # from the other tool's main (or, on a pull request, its branch of the same name, for a paired change).
+      - run: npm run check:helper-drift

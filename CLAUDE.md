@@ -29,7 +29,9 @@ No database. No prisma. Tests need no setup, only the `openssl` command.
 - `src/routes/ops.ts` — `POST /ops/list-tools` + `POST /ops/call-tool`
   (bearer-gated, zod-validated, strict schemas).
 - `src/ssrfGuard.ts` — refuses private/loopback/link-local upstream hosts
-  unless `MCP_ALLOW_PRIVATE_NETWORKS=true` (dev only).
+  unless `MCP_ALLOW_PRIVATE_NETWORKS=true` (dev only). Its `embeddedIpv4s` is
+  VERBATIM amatool-webfetch's `src/guard.ts` one: change both tools or
+  neither; `npm run check:helper-drift` (a CI step) compares the two copies.
 - `src/upstreamConnection.ts` — the `fetch` of a session: dials only checked
   addresses, follows redirects one checked hop at a time, and decides which
   hops receive the registered headers.

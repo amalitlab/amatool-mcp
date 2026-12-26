@@ -12,6 +12,7 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
+    "check:helper-drift": "tsx scripts/check-helper-drift.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
