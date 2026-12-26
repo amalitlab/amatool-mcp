@@ -35,6 +35,7 @@ describe('#172 local-use NAT64 64:ff9b:1::/48 — refused outright', () => {
   it.each([
     '64:ff9b:2::808:808', // just above the /48
     '64:ff9b:0:1::808:808', // inside 64:ff9b::/32 but neither the /96 nor the /48
+    '64:ff9b:0:1::7f00:1', // the same, with a private-looking low half: no embedding, so allowed by design
   ])('leaves the neighbour %s to the other rules (allowed)', (addr) => {
     expect(isPrivateAddress(addr)).toBe(false);
   });
@@ -76,6 +77,14 @@ describe('#172 site-local fec0::/10 — refused outright', () => {
   ])('refuses %s', (addr) => {
     expect(isPrivateAddress(addr)).toBe(true);
   });
+
+  it.each([
+    '20c0::1', // second byte 0xc0 matches the /10's mask: only the first-byte check (0xfe) keeps it out
+    '26ff::1', // likewise, second byte 0xff
+    '2600:c000::1', // public, but its second byte is 0x00: it never reaches the mask, so it pins nothing alone
+  ])('allows the public neighbour %s', (addr) => {
+    expect(isPrivateAddress(addr)).toBe(false);
+  });
 });
 
 describe('#172 BLIND points from #9: multicast boundary (allowed side) and non-canonical forms', () => {
@@ -103,7 +112,9 @@ describe('#172 BLIND points from #9: multicast boundary (allowed side) and non-c
 describe('#172 end to end through assertAllowedUpstream (URL canonicalization)', () => {
   const prev = process.env.MCP_ALLOW_PRIVATE_NETWORKS;
   afterEach(() => {
-    process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
+    // Assigning undefined would store the string 'undefined'.
+    if (prev === undefined) delete process.env.MCP_ALLOW_PRIVATE_NETWORKS;
+    else process.env.MCP_ALLOW_PRIVATE_NETWORKS = prev;
   });
 
   it.each([
